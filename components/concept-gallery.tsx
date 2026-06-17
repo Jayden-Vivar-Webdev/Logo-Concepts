@@ -165,7 +165,7 @@ export function ConceptGallery({ concepts }: { concepts: Concept[] }) {
         <p className="text-center text-sm text-muted-foreground">
           {favorites.size > 0
             ? `You have shortlisted ${favorites.size} concept${favorites.size === 1 ? "" : "s"}.`
-            : "You haven't shortlisted any concepts yet — you can still submit comments."}
+            : "You haven't shortlisted any concepts yet, you can still submit comments."}
         </p>
         {status === "error" && (
           <div
