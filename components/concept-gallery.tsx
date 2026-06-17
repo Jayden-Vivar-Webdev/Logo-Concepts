@@ -261,9 +261,9 @@ function ConceptCard({
 
       <button
         type="button"
-        onClick={onExpand}
+        // onClick={onExpand}
         aria-label={`View ${concept.title} larger`}
-        className="relative block w-full cursor-zoom-in"
+        className="relative block w-full" //cursor-zoom-in (optional class to add later)
       >
         <Image
           src={concept.image || "/placeholder.svg"}
@@ -272,9 +272,9 @@ function ConceptCard({
           height={600}
           className="h-auto w-full"
         />
-        <span className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-background/70 text-foreground opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+        {/* <span className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-background/70 text-foreground opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
           <Maximize2 className="size-4" />
-        </span>
+        </span> */}
         {isFavorite && (
           <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-gold px-3 py-1 text-xs font-semibold text-primary-foreground">
             <Check className="size-3" /> Shortlisted
