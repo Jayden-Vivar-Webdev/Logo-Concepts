@@ -1,90 +1,109 @@
-"use client"
+"use client";
 
-import { useState, useCallback, useEffect } from "react"
-import Image from "next/image"
-import { X, Heart, Maximize2, Check, Loader2, CheckCircle2, AlertCircle } from "lucide-react"
-import type { Concept } from "@/lib/concepts"
-import { cn } from "@/lib/utils"
+import { useState, useCallback, useEffect } from "react";
+import Image from "next/image";
+import {
+  X,
+  Heart,
+  Maximize2,
+  Check,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+} from "lucide-react";
+import type { Concept } from "@/lib/concepts";
+import { cn } from "@/lib/utils";
 
 // ──────────────────────────────────────────────────────────────────────────
 // Paste your Web3Forms public access key here (from https://web3forms.com).
 // It is safe to expose this key in client-side code.
-const WEB3FORMS_ACCESS_KEY = "c43ccbbd-5723-4c58-be1a-7acbd449696c"
+const WEB3FORMS_ACCESS_KEY = "c43ccbbd-5723-4c58-be1a-7acbd449696c";
 // ──────────────────────────────────────────────────────────────────────────
 
-type SubmitState = "idle" | "submitting" | "success" | "error"
+type SubmitState = "idle" | "submitting" | "success" | "error";
 
 export function ConceptGallery({ concepts }: { concepts: Concept[] }) {
-  const [active, setActive] = useState<Concept | null>(null)
-  const [favorites, setFavorites] = useState<Set<string>>(new Set())
-  const [comments, setComments] = useState<Record<string, string>>({})
-  const [status, setStatus] = useState<SubmitState>("idle")
-  const [errorMessage, setErrorMessage] = useState("")
+  const [active, setActive] = useState<Concept | null>(null);
+  const [favorites, setFavorites] = useState<Set<string>>(new Set());
+  const [comments, setComments] = useState<Record<string, string>>({});
+  const [status, setStatus] = useState<SubmitState>("idle");
+  const [errorMessage, setErrorMessage] = useState("");
 
   const toggleFavorite = useCallback((id: string) => {
     setFavorites((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
-  }, [])
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
 
   const updateComment = useCallback((id: string, value: string) => {
-    setComments((prev) => ({ ...prev, [id]: value }))
-  }, [])
+    setComments((prev) => ({ ...prev, [id]: value }));
+  }, []);
 
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
-      e.preventDefault()
-      setStatus("submitting")
-      setErrorMessage("")
+      e.preventDefault();
+      setStatus("submitting");
+      setErrorMessage("");
 
-      const shortlisted = concepts.filter((c) => favorites.has(c.id))
+      const shortlisted = concepts.filter((c) => favorites.has(c.id));
 
       // Build a readable summary for the email body.
       const summaryLines = concepts.map((c) => {
-        const picked = favorites.has(c.id) ? "SHORTLISTED" : "not selected"
-        const note = comments[c.id]?.trim() || "(no comment)"
-        return `${c.number} — ${c.title} [${picked}]\n  Comment: ${note}`
-      })
+        const picked = favorites.has(c.id) ? "SHORTLISTED" : "not selected";
+        const note = comments[c.id]?.trim() || "(no comment)";
+        return `${c.number} — ${c.title} [${picked}]\n  Comment: ${note}`;
+      });
 
       const payload: Record<string, string> = {
         access_key: WEB3FORMS_ACCESS_KEY,
-        subject: "IRONGRID Logo Concept Review — Client Feedback",
+        subject: "IRONGRID Logo Concept Review Client Feedback",
         from_name: "IRONGRID Concept Review",
         shortlisted_count: String(shortlisted.length),
         shortlisted_concepts:
-          shortlisted.map((c) => `${c.number} ${c.title}`).join(", ") || "None selected",
+          shortlisted.map((c) => `${c.number} ${c.title}`).join(", ") ||
+          "None selected",
         feedback_summary: summaryLines.join("\n\n"),
-      }
+      };
 
       // Also include each concept's comment as its own field for easy scanning.
       concepts.forEach((c) => {
-        payload[`comment_${c.number}_${c.id}`] = comments[c.id]?.trim() || ""
-      })
+        payload[`comment_${c.number}_${c.id}`] = comments[c.id]?.trim() || "";
+      });
 
       try {
         const res = await fetch("https://api.web3forms.com/submit", {
           method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
           body: JSON.stringify(payload),
-        })
-        const data = await res.json()
+        });
+        const data = await res.json();
         if (data.success) {
-          setStatus("success")
-          window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" })
+          setStatus("success");
+          window.scrollTo({
+            top: document.body.scrollHeight,
+            behavior: "smooth",
+          });
         } else {
-          setStatus("error")
-          setErrorMessage(data.message || "Something went wrong. Please try again.")
+          setStatus("error");
+          setErrorMessage(
+            data.message || "Something went wrong. Please try again.",
+          );
         }
       } catch {
-        setStatus("error")
-        setErrorMessage("Network error. Please check your connection and try again.")
+        setStatus("error");
+        setErrorMessage(
+          "Network error. Please check your connection and try again.",
+        );
       }
     },
     [concepts, favorites, comments],
-  )
+  );
 
   if (status === "success") {
     return (
@@ -96,29 +115,35 @@ export function ConceptGallery({ concepts }: { concepts: Concept[] }) {
           Thank you for your feedback
         </h2>
         <p className="mt-3 text-pretty text-sm leading-relaxed text-muted-foreground">
-          Your concept selections and comments have been submitted successfully. Our design team
-          will review your shortlist and follow up with the next steps shortly.
+          Your concept selections and comments have been submitted successfully.
+          Our design team will review your shortlist and follow up with the next
+          steps shortly.
         </p>
       </section>
-    )
+    );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mx-auto max-w-6xl px-6 py-16 md:py-20">
+    <form
+      onSubmit={handleSubmit}
+      className="mx-auto max-w-6xl px-6 py-16 md:py-20"
+    >
       <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
             Logo Concepts
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Tap the heart to shortlist a concept, leave comments below each, then submit your
-            feedback at the bottom.
+            Tap the heart to shortlist a concept, leave comments below each,
+            then submit your feedback at the bottom.
           </p>
         </div>
         <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm">
           <Heart className="size-4 text-gold" fill="currentColor" />
           <span className="text-muted-foreground">Shortlisted:</span>
-          <span className="font-semibold text-foreground">{favorites.size}</span>
+          <span className="font-semibold text-foreground">
+            {favorites.size}
+          </span>
         </div>
       </div>
 
@@ -174,7 +199,7 @@ export function ConceptGallery({ concepts }: { concepts: Concept[] }) {
         onToggleFavorite={() => active && toggleFavorite(active.id)}
       />
     </form>
-  )
+  );
 }
 
 function ConceptCard({
@@ -185,12 +210,12 @@ function ConceptCard({
   onCommentChange,
   onExpand,
 }: {
-  concept: Concept
-  isFavorite: boolean
-  comment: string
-  onToggleFavorite: () => void
-  onCommentChange: (value: string) => void
-  onExpand: () => void
+  concept: Concept;
+  isFavorite: boolean;
+  comment: string;
+  onToggleFavorite: () => void;
+  onCommentChange: (value: string) => void;
+  onExpand: () => void;
 }) {
   return (
     <article
@@ -215,7 +240,11 @@ function ConceptCard({
           type="button"
           onClick={onToggleFavorite}
           aria-pressed={isFavorite}
-          aria-label={isFavorite ? `Remove ${concept.title} from shortlist` : `Add ${concept.title} to shortlist`}
+          aria-label={
+            isFavorite
+              ? `Remove ${concept.title} from shortlist`
+              : `Add ${concept.title} to shortlist`
+          }
           className={cn(
             "flex size-9 items-center justify-center rounded-full border transition-colors",
             isFavorite
@@ -223,7 +252,10 @@ function ConceptCard({
               : "border-border text-muted-foreground hover:border-gold hover:text-gold",
           )}
         >
-          <Heart className="size-4" fill={isFavorite ? "currentColor" : "none"} />
+          <Heart
+            className="size-4"
+            fill={isFavorite ? "currentColor" : "none"}
+          />
         </button>
       </div>
 
@@ -283,7 +315,7 @@ function ConceptCard({
         </div>
       </div>
     </article>
-  )
+  );
 }
 
 function Lightbox({
@@ -292,25 +324,25 @@ function Lightbox({
   isFavorite,
   onToggleFavorite,
 }: {
-  concept: Concept | null
-  onClose: () => void
-  isFavorite: boolean
-  onToggleFavorite: () => void
+  concept: Concept | null;
+  onClose: () => void;
+  isFavorite: boolean;
+  onToggleFavorite: () => void;
 }) {
   useEffect(() => {
-    if (!concept) return
+    if (!concept) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose()
-    }
-    document.addEventListener("keydown", onKey)
-    document.body.style.overflow = "hidden"
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
     return () => {
-      document.removeEventListener("keydown", onKey)
-      document.body.style.overflow = ""
-    }
-  }, [concept, onClose])
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [concept, onClose]);
 
-  if (!concept) return null
+  if (!concept) return null;
 
   return (
     <div
@@ -326,8 +358,12 @@ function Lightbox({
       >
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div className="flex items-center gap-3">
-            <span className="font-mono text-sm text-gold">{concept.number}</span>
-            <h3 className="text-base font-semibold text-foreground">{concept.title}</h3>
+            <span className="font-mono text-sm text-gold">
+              {concept.number}
+            </span>
+            <h3 className="text-base font-semibold text-foreground">
+              {concept.title}
+            </h3>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -341,7 +377,10 @@ function Lightbox({
                   : "border-border text-muted-foreground hover:border-gold hover:text-gold",
               )}
             >
-              <Heart className="size-4" fill={isFavorite ? "currentColor" : "none"} />
+              <Heart
+                className="size-4"
+                fill={isFavorite ? "currentColor" : "none"}
+              />
               {isFavorite ? "Shortlisted" : "Shortlist"}
             </button>
             <button
@@ -365,5 +404,5 @@ function Lightbox({
         </div>
       </div>
     </div>
-  )
+  );
 }
