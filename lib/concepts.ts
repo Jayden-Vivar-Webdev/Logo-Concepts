@@ -26,10 +26,10 @@ export const concepts: Concept[] = [
   {
     id: "diamond-stacked",
     number: "02",
-    title: "Gold Diamond Crest",
+    title: "Gold Diamond Crest (OG Design)",
     category: "Primary Lockup",
     description:
-      "A precise gold linework crest framed within a diamond. The fine outlines read as refined engineering and architectural precision.",
+      "A gold linework crest framed within a diamond same as the original.",
     image: "/concepts/diamond-stacked.png",
     notes: [
       "All-gold linework",
@@ -54,7 +54,7 @@ export const concepts: Concept[] = [
   {
     id: "diamond-horizontal",
     number: "04",
-    title: "Diamond — Horizontal",
+    title: "Diamond (Horizontal)",
     category: "Horizontal Lockup",
     description:
       "The silver and gold diamond mark set beside the wordmark. Ideal for website headers, email signatures and letterhead where width is available.",
@@ -68,7 +68,7 @@ export const concepts: Concept[] = [
   {
     id: "skyline-horizontal",
     number: "05",
-    title: "Skyline Arc — Horizontal",
+    title: "Skyline Arc (Horizontal)",
     category: "Horizontal Lockup",
     description:
       "A dynamic rising skyline lifted on a gold arc, suggesting growth and forward momentum. The most energetic and approachable of the set.",
@@ -85,7 +85,7 @@ export const concepts: Concept[] = [
     title: "Icon Mark Studies",
     category: "Icon Mark",
     description:
-      "Six standalone icon explorations for app icons, favicons and social avatars shown so you can compare framing devices side by side.",
+      "Six standalone icon explorations for site icons, favicons and social icons shown so you can compare side by side.",
     image: "/concepts/icon-options.png",
     notes: [
       "Six framing variations",
