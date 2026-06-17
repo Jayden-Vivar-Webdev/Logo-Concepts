@@ -21,14 +21,14 @@ export function PresentationHeader() {
           <div className="mt-8 h-px w-16 bg-gold" />
 
           <p className="mt-8 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
-            Thank you for reviewing this collection of logo concepts prepared
-            for your consideration. Each direction explores a distinct framing
-            and finish, please browse the options below and let us know which
-            concepts resonate most with your vision for the business.
+            Thank you for reviewing these logo concepts. They are built from
+            your original idea and serve as a starting point for Nexa Web to
+            refine your final logo with fewer revisions.
           </p>
 
           <p className="mt-6 text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            Preliminary concepts only
+            Please note these are mockup preliminary concepts only and do not
+            reflect the final product.
           </p>
         </div>
       </div>
